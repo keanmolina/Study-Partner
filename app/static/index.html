@@ -290,21 +290,59 @@
       flex-direction: column;
       gap: 6px;
     }
-    .subj-btn {
-      text-align: left;
+    .subj-item {
       border: 1px solid transparent;
-      background: transparent;
-      padding: 10px 12px;
       border-radius: 10px;
-      cursor: pointer;
-      color: var(--text);
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .subj-btn:hover { background: var(--surface-alt); }
-    .subj-btn.active {
+    .subj-item:hover { background: var(--surface-alt); }
+    .subj-item.active {
       background: var(--accent-soft);
       border-color: var(--accent);
+    }
+    .subj-select-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 10px 12px 6px 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .subj-item.active .subj-select-btn {
       font-weight: 600;
+    }
+    .subj-footer-row {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 10px 8px 10px;
+    }
+    .subj-edit-link {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .subj-edit-link:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+    .subj-edit-box {
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+    }
+    .subj-edit-box input,
+    .subj-edit-box select {
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
     }
     .subj-top {
       display: flex;
@@ -781,6 +819,7 @@
     </div>
 
     <div id="subjectsList" class="subj-list"></div>
+    <div id="subjectListError"></div>
 
     <div class="card" style="padding:14px; margin-bottom:0; margin-top:auto;">
       <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">+ Add Subject</div>
@@ -1137,6 +1176,7 @@
 
   let subjects = [];
   let activeSubjectId = null;
+  let editingSubjectId = null;
   let subjectMaterials = [];
   let currentQuizQuestions = [];
   let savedQuizzes = [];
@@ -1256,17 +1296,87 @@
     return `<span class="type-badge ${badgeClass(type)}">${subjectTypeIcon(type)}${escapeHtml(type)}</span>`;
   }
 
+  function startEditSubject(id) {
+    editingSubjectId = Number(id);
+    document.getElementById('subjectListError').innerHTML = '';
+    renderSubjects();
+  }
+
+  function cancelEditSubject() {
+    editingSubjectId = null;
+    document.getElementById('subjectListError').innerHTML = '';
+    renderSubjects();
+  }
+
+  async function saveSubjectEdit(id) {
+    const subjId = Number(id);
+    const codeEl = document.getElementById(`editCode-${subjId}`);
+    const titleEl = document.getElementById(`editTitle-${subjId}`);
+    const typeEl = document.getElementById(`editType-${subjId}`);
+    const errEl = document.getElementById('subjectListError');
+
+    const code = codeEl ? codeEl.value.trim() : '';
+    const title = titleEl ? titleEl.value.trim() : '';
+    const subjectType = typeEl ? typeEl.value : 'law';
+
+    if (!code || !title) {
+      errEl.innerHTML = renderError('Subject code and title cannot be empty.');
+      return;
+    }
+
+    errEl.innerHTML = '';
+    try {
+      const updated = await apiJson(`/api/subjects/${subjId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, title, subject_type: subjectType })
+      });
+      subjects = subjects.map(s => (Number(s.id) === subjId ? updated : s));
+      editingSubjectId = null;
+      renderSubjects();
+      renderActiveSubject();
+    } catch (err) {
+      errEl.innerHTML = renderError(err.message);
+    }
+  }
+
   function renderSubjects() {
     const el = document.getElementById('subjectsList');
-    el.innerHTML = subjects.map(s => `
-      <button class="subj-btn ${s.id === activeSubjectId ? 'active' : ''}" onclick="selectSubject(${Number(s.id)})">
-        <div class="subj-top">
-          <span class="subj-code">${escapeHtml(s.code)}</span>
-          ${renderTypeBadge(s.subject_type)}
+    el.innerHTML = subjects.map(s => {
+      const id = Number(s.id);
+      if (editingSubjectId === id) {
+        const curType = ['law', 'policy', 'management'].includes(s.subject_type) ? s.subject_type : 'law';
+        return `
+          <div class="subj-edit-box">
+            <input id="editCode-${id}" value="${escapeHtml(s.code)}" placeholder="Subject Code" />
+            <input id="editTitle-${id}" value="${escapeHtml(s.title)}" placeholder="Subject Title" />
+            <select id="editType-${id}">
+              <option value="law" ${curType === 'law' ? 'selected' : ''}>Law</option>
+              <option value="policy" ${curType === 'policy' ? 'selected' : ''}>Policy</option>
+              <option value="management" ${curType === 'management' ? 'selected' : ''}>Management</option>
+            </select>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="primary" style="padding:7px 12px; font-size:0.82rem;" onclick="saveSubjectEdit(${id})">Save</button>
+              <button type="button" class="secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="cancelEditSubject()">Cancel</button>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="subj-item ${id === activeSubjectId ? 'active' : ''}">
+          <button type="button" class="subj-select-btn" onclick="selectSubject(${id})">
+            <div class="subj-top">
+              <span class="subj-code">${escapeHtml(s.code)}</span>
+              ${renderTypeBadge(s.subject_type)}
+            </div>
+            <div>${escapeHtml(s.title)}</div>
+          </button>
+          <div class="subj-footer-row">
+            <button type="button" class="subj-edit-link" onclick="startEditSubject(${id})">Edit</button>
+          </div>
         </div>
-        <div>${escapeHtml(s.title)}</div>
-      </button>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function renderActiveSubject() {

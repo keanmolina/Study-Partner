@@ -33,6 +33,14 @@ class SubjectCreate(BaseModel):
     focus_notes: str = ""
 
 
+class SubjectUpdate(BaseModel):
+    code: str | None = None
+    title: str | None = None
+    semester: str | None = None
+    subject_type: str | None = None
+    focus_notes: str | None = None
+
+
 class MaterialCreate(BaseModel):
     subject_id: int
     title: str
@@ -114,18 +122,51 @@ def list_subjects(include_archived: bool = False) -> list[dict]:
 
 @app.post("/api/subjects")
 def create_subject(payload: SubjectCreate) -> dict:
+    code = payload.code.strip().upper()
+    title = payload.title.strip()
+    if not code or not title:
+        raise HTTPException(status_code=400, detail="Subject code and title cannot be empty.")
     subject_type = payload.subject_type if payload.subject_type in {"law", "policy", "management"} else "law"
-    focus = payload.focus_notes.strip() or f"Focus on core concepts, key distinctions, and exam practice for {payload.title}."
+    focus = payload.focus_notes.strip() or f"Focus on core concepts, key distinctions, and exam practice for {title}."
     with get_connection() as conn:
         cur = conn.execute(
             """
             INSERT INTO subjects (code, title, semester, subject_type, focus_notes, is_active)
             VALUES (?, ?, ?, ?, ?, 1)
             """,
-            (payload.code.strip().upper(), payload.title.strip(), payload.semester.strip(), subject_type, focus),
+            (code, title, payload.semester.strip(), subject_type, focus),
         )
         new_id = cur.lastrowid
     return _get_subject(new_id)
+
+
+@app.patch("/api/subjects/{subject_id}")
+def update_subject(subject_id: int, payload: SubjectUpdate) -> dict:
+    subj = _get_subject(subject_id)
+
+    code = payload.code.strip().upper() if payload.code is not None else subj["code"]
+    title = payload.title.strip() if payload.title is not None else subj["title"]
+    semester = payload.semester.strip() if payload.semester is not None else subj["semester"]
+    focus_notes = payload.focus_notes.strip() if payload.focus_notes is not None else subj["focus_notes"]
+
+    if not code or not title:
+        raise HTTPException(status_code=400, detail="Subject code and title cannot be empty.")
+
+    if payload.subject_type is not None:
+        subject_type = payload.subject_type if payload.subject_type in {"law", "policy", "management"} else "law"
+    else:
+        subject_type = subj["subject_type"]
+
+    with get_connection() as conn:
+        conn.execute(
+            """
+            UPDATE subjects
+            SET code = ?, title = ?, semester = ?, subject_type = ?, focus_notes = ?
+            WHERE id = ?
+            """,
+            (code, title, semester, subject_type, focus_notes, subject_id),
+        )
+    return _get_subject(subject_id)
 
 
 @app.patch("/api/subjects/{subject_id}/toggle-active")
