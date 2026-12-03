@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cozy" data-pattern="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Partner</title>
+  <style>
+    :root,
+    [data-theme="cozy"] {
+      --bg: #fbf9f5;
+      --surface: #ffffff;
+      --surface-alt: #f4f0e8;
+      --surface-hover: #ece6db;
+      --text: #26231e;
+      --muted: #6e685f;
+      --border: #e5dfd3;
+      --accent: #4a6b5d;
+      --accent-hover: #3c594d;
+      --accent-soft: #eaf1ed;
+      --accent-text: #ffffff;
+      --ok: #2d6a4f;
+      --ok-bg: #e9f5ee;
+      --warn: #9c5620;
+      --err-bg: #fdf1ef;
+      --err-border: #e5b7b0;
+      --err-text: #94261c;
+      --shadow: 0 2px 10px rgba(38, 35, 30, 0.04);
+      --pattern-opacity: 0.045;
+      --pattern-color: #4a6b5d;
+      --glow-color: rgba(74, 107, 93, 0.08);
+
+      --badge-law-bg: #e7eef7;
+      --badge-law-fg: #2f507a;
+      --badge-policy-bg: #efeaf7;
+      --badge-policy-fg: #58437a;
+      --badge-mgmt-bg: #faefe3;
+      --badge-mgmt-fg: #874f1e;
+    }
+
+    [data-theme="blush"] {
+      --bg: #fcf8f7;
+      --surface: #ffffff;
+      --surface-alt: #f6eeec;
+      --surface-hover: #efe3e0;
+      --text: #2a2123;
+      --muted: #736366;
+      --border: #eadcd9;
+      --accent: #8c4f5e;
+      --accent-hover: #753f4d;
+      --accent-soft: #f7ebee;
+      --accent-text: #ffffff;
+      --ok: #2d6a4f;
+      --ok-bg: #e9f5ee;
+      --warn: #9c5620;
+      --err-bg: #fdf1ef;
+      --err-border: #e5b7b0;
+      --err-text: #94261c;
+      --shadow: 0 2px 10px rgba(42, 33, 35, 0.04);
+      --pattern-opacity: 0.048;
+      --pattern-color: #8c4f5e;
+      --glow-color: rgba(140, 79, 94, 0.08);
+
+      --badge-law-bg: #e8eef7;
+      --badge-law-fg: #31517a;
+      --badge-policy-bg: #f2eaf7;
+      --badge-policy-fg: #62447a;
+      --badge-mgmt-bg: #fbf0e5;
+      --badge-mgmt-fg: #8a5020;
+    }
+
+    [data-theme="clean"] {
+      --bg: #f7f9fc;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --surface-hover: #e4eaf2;
+      --text: #1b222c;
+      --muted: #5d697a;
+      --border: #dce3ed;
+      --accent: #35588a;
+      --accent-hover: #294670;
+      --accent-soft: #e8eff9;
+      --accent-text: #ffffff;
+      --ok: #1f6f4a;
+      --ok-bg: #e8f6ef;
+      --warn: #9a5216;
+      --err-bg: #fdf1f0;
+      --err-border: #e4b4ae;
+      --err-text: #911f15;
+      --shadow: 0 2px 10px rgba(27, 34, 44, 0.04);
+      --pattern-opacity: 0.045;
+      --pattern-color: #35588a;
+      --glow-color: rgba(53, 88, 138, 0.08);
+
+      --badge-law-bg: #e6eef9;
+      --badge-law-fg: #294b7a;
+      --badge-policy-bg: #eee9fa;
+      --badge-policy-fg: #533e82;
+      --badge-mgmt-bg: #fcf0e3;
+      --badge-mgmt-fg: #8c4e19;
+    }
+
+    [data-theme="dark"] {
+      --bg: #15171c;
+      --surface: #1e2128;
+      --surface-alt: #272b34;
+      --surface-hover: #303540;
+      --text: #eceef2;
+      --muted: #9da4b2;
+      --border: #323743;
+      --accent: #7ea3db;
+      --accent-hover: #94b4e3;
+      --accent-soft: rgba(126, 163, 219, 0.16);
+      --accent-text: #12151b;
+      --ok: #5ec28f;
+      --ok-bg: rgba(94, 194, 143, 0.14);
+      --warn: #e09a56;
+      --err-bg: rgba(224, 92, 82, 0.15);
+      --err-border: rgba(224, 92, 82, 0.45);
+      --err-text: #f39b94;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --pattern-opacity: 0.055;
+      --pattern-color: #9ab8e6;
+      --glow-color: rgba(126, 163, 219, 0.11);
+
+      --badge-law-bg: rgba(126, 163, 219, 0.18);
+      --badge-law-fg: #a6c2ed;
+      --badge-policy-bg: rgba(173, 145, 224, 0.18);
+      --badge-policy-fg: #c9b5ed;
+      --badge-mgmt-bg: rgba(224, 165, 110, 0.18);
+      --badge-mgmt-fg: #ebc096;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .course-bg {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: var(--pattern-opacity);
+      color: var(--pattern-color);
+      background-repeat: repeat;
+      background-size: 192px 192px;
+      transform: translate3d(var(--bg-x, 0px), var(--bg-y, 0px), 0);
+      transition: opacity 0.2s ease, color 0.2s ease, transform 0.25s ease-out;
+    }
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(520px circle at var(--glow-x, 50%) var(--glow-y, 30%), var(--glow-color), transparent 70%);
+      transition: opacity 0.2s ease;
+    }
+    [data-pattern="off"] .course-bg,
+    [data-pattern="off"] .ambient-glow {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .course-bg {
+        transform: none;
+        transition: opacity 0.2s ease, color 0.2s ease;
+      }
+      .ambient-glow {
+        display: none;
+      }
+    }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 288px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    aside {
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(6px);
+      border-right: 1px solid var(--border);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .sub-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .theme-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .theme-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mini-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-toggle:hover {
+      background: var(--surface-hover);
+    }
+    .theme-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .theme-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .theme-pill:hover {
+      background: var(--surface-hover);
+    }
+    .theme-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .subj-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subj-btn {
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .subj-btn:hover { background: var(--surface-alt); }
+    .subj-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .subj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .subj-code {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .type-law { background: var(--badge-law-bg); color: var(--badge-law-fg); }
+    .type-policy { background: var(--badge-policy-bg); color: var(--badge-policy-fg); }
+    .type-management { background: var(--badge-mgmt-bg); color: var(--badge-mgmt-fg); }
+
+    main {
+      padding: 28px 30px;
+      max-width: 980px;
+      width: 100%;
+    }
+    @media (max-width: 860px) {
+      main { padding: 20px 16px; }
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .header-block h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.015em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      background: var(--surface-alt);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .icon-sm {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .icon-xs {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .sub-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .stat-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .stat-pill {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .error-box {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin: 8px 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      padding: 10px 17px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    button.primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    button.secondary:hover {
+      background: var(--surface-hover);
+    }
+    button.secondary:active {
+      transform: scale(0.98);
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 400;
+      margin-bottom: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .quiz-opt:hover {
+      border-color: var(--accent);
+    }
+
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
+    .flash-front {
+      font-weight: 600;
+      margin: 6px 0 8px 0;
+    }
+    .flash-back {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(0.86); opacity: 0.75; }
+      65% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes rowPulse {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes sudokuShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .game-mode-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .game-stage {
+      display: grid;
+      grid-template-columns: minmax(280px, 440px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .game-stage { grid-template-columns: 1fr; }
+    }
+
+    .merge-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .merge-tile {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    }
+    .merge-tile.pop {
+      animation: tilePop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .merge-tile.val-2, .merge-tile.val-4 { background: var(--accent-soft); }
+    .merge-tile.val-8, .merge-tile.val-16 { background: var(--badge-law-bg); color: var(--badge-law-fg); }
+    .merge-tile.val-32, .merge-tile.val-64 { background: var(--badge-mgmt-bg); color: var(--badge-mgmt-fg); }
+    .merge-tile.val-128, .merge-tile.val-256, .merge-tile.val-512, .merge-tile.val-1024, .merge-tile.val-2048 {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .fit-board {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .fit-cell {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      transition: background-color 0.11s ease, transform 0.14s ease, border-color 0.11s ease;
+    }
+    .fit-cell.locked {
+      background: color-mix(in srgb, var(--accent) 42%, var(--surface-alt));
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+    .fit-cell.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .fit-cell.flash {
+      background: var(--ok);
+      border-color: var(--ok);
+      animation: rowPulse 0.24s ease;
+    }
+
+    .preview-box {
+      display: grid;
+      grid-template-columns: repeat(4, 18px);
+      gap: 3px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: fit-content;
+    }
+    .preview-cell {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: transparent;
+    }
+    .preview-cell.on {
+      background: var(--accent);
+    }
+
+    .sudoku-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+      border-radius: 14px;
+      padding: 8px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .sudoku-section {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 2px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--accent) 28%, var(--border));
+    }
+    .sudoku-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .sudoku-cell:hover {
+      border-color: var(--accent);
+    }
+    .sudoku-cell.given {
+      background: var(--surface-hover);
+      font-weight: 700;
+      cursor: default;
+    }
+    .sudoku-cell.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .sudoku-cell.conflict {
+      background: var(--err-bg);
+      border-color: var(--err-text);
+      color: var(--err-text);
+      animation: sudokuShake 0.22s ease-in-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sudoku-cell.conflict {
+        animation: none;
+      }
+    }
+    .sudoku-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+<div id="courseBg" class="course-bg" aria-hidden="true"></div>
+<div id="ambientGlow" class="ambient-glow" aria-hidden="true"></div>
+<div class="layout">
+  <aside>
+    <div class="brand-row">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand">Study Partner</div>
+        <div class="sub-caption">Subjects &amp; Study Decks</div>
+      </div>
+    </div>
+
+    <div class="theme-box">
+      <div class="theme-header-row">
+        <span class="sub-caption" style="font-weight:600;">Study Vibe</span>
+        <button id="patternToggleBtn" class="mini-toggle" onclick="togglePattern()">Motif: On</button>
+      </div>
+      <div class="theme-pills">
+        <button class="theme-pill" data-theme-choice="cozy" onclick="setTheme('cozy')">
+          <span class="swatch" style="background:#4a6b5d;"></span>Cozy Linen
+        </button>
+        <button class="theme-pill" data-theme-choice="blush" onclick="setTheme('blush')">
+          <span class="swatch" style="background:#8c4f5e;"></span>Soft Blush
+        </button>
+        <button class="theme-pill" data-theme-choice="clean" onclick="setTheme('clean')">
+          <span class="swatch" style="background:#35588a;"></span>Clean Crisp
+        </button>
+        <button class="theme-pill" data-theme-choice="dark" onclick="setTheme('dark')">
+          <span class="swatch" style="background:#1e2128;"></span>Midnight
+        </button>
+      </div>
+    </div>
+
+    <div id="subjectsList" class="subj-list"></div>
+
+    <div class="card" style="padding:14px; margin-bottom:0; margin-top:auto;">
+      <div style="font-weight:600; font-size:0.9rem; margin-bottom:8px;">+ Add Subject</div>
+      <input id="newCode" placeholder="Code (e.g. CRIM1)" />
+      <input id="newTitle" placeholder="Subject Title" />
+      <select id="newType">
+        <option value="law">Law</option>
+        <option value="policy">Policy</option>
+        <option value="management">Management</option>
+      </select>
+      <button id="addSubjectBtn" class="primary" style="width:100%;" onclick="addSubject()">Save Subject</button>
+      <div id="subjectError"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="header-block">
+      <div class="header-title-row">
+        <h2 id="activeTitle">Loading...</h2>
+        <span id="activeTypeBadge"></span>
+      </div>
+      <div id="activeMeta" class="sub-caption"></div>
+    </div>
+
+    <div id="masteryBar" class="card" style="padding:14px 18px; margin-top:14px; margin-bottom:0; background:var(--surface-alt);"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="quiz" onclick="switchTab('quiz')">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        Practice Quiz
+      </button>
+      <button class="tab-btn" data-tab="flashcards" onclick="switchTab('flashcards')">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="6" width="16" height="14" rx="2"/><path d="M6 2h14a2 2 0 0 1 2 2v12"/>
+        </svg>
+        Flashcards
+      </button>
+      <button class="tab-btn" data-tab="coach" onclick="switchTab('coach')">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Mistake Coach
+      </button>
+      <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+        Study Notes
+      </button>
+      <button class="tab-btn" data-tab="break" onclick="switchTab('break')">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="3"/><path d="M8 10v4"/><path d="M6 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/>
+        </svg>
+        Brain Break
+      </button>
+    </div>
+
+    <section id="tab-quiz" class="card">
+      <label>Topic to Quiz</label>
+      <input id="quizTopic" placeholder="e.g. Essential requisites of contracts, WTO principles, SWOT analysis" />
+      <label>Use Saved Note (optional)</label>
+      <select id="quizSavedNote" onchange="applySavedNote('quizSavedNote', 'quizNotes')">
+        <option value="">-- Select a saved note --</option>
+      </select>
+      <label>Optional Notes / Excerpt</label>
+      <textarea id="quizNotes" rows="3" placeholder="Paste class notes or reading points here (optional)"></textarea>
+      <button id="quizBtn" class="primary" onclick="generateQuiz()">Generate Quiz</button>
+
+      <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap; margin-top:16px;">
+        <div style="flex:1; min-width:220px;">
+          <label style="margin-bottom:4px;">Reload Saved Quiz</label>
+          <select id="savedQuizSelect" style="margin-bottom:0;" onchange="loadSelectedSavedQuiz()">
+            <option value="">-- Past quizzes for this subject --</option>
+          </select>
+        </div>
+        <button class="secondary" onclick="deleteSelectedSavedQuiz()">Delete Saved Quiz</button>
+      </div>
+
+      <div id="quizOutput" style="margin-top:16px;"></div>
+    </section>
+
+    <section id="tab-flashcards" class="card" style="display:none;">
+      <label>Topic for Flashcards</label>
+      <input id="cardTopic" placeholder="e.g. Requisites vs elements, Women's rights protections" />
+      <label>Use Saved Note (optional)</label>
+      <select id="cardSavedNote" onchange="applySavedNote('cardSavedNote', 'cardNotes')">
+        <option value="">-- Select a saved note --</option>
+      </select>
+      <label>Optional Notes / Excerpt</label>
+      <textarea id="cardNotes" rows="3" placeholder="Paste notes or definitions here (optional)"></textarea>
+      <button id="cardBtn" class="primary" onclick="generateFlashcards()">Generate &amp; Save Cards</button>
+      <div id="flashcardsStatus" style="margin-top:12px;"></div>
+      <div id="flashcardsOutput" class="flash-grid" style="margin-top:12px;"></div>
+    </section>
+
+    <section id="tab-coach" class="card" style="display:none;">
+      <label>Question or Recitation Prompt</label>
+      <input id="coachQuestion" placeholder="e.g. Distinguish void and voidable contracts." />
+      <label>Your Answer</label>
+      <textarea id="coachAnswer" rows="4" placeholder="Type your answer and see what you nailed or missed..."></textarea>
+      <button id="coachBtn" class="primary" onclick="submitCoach()">Check &amp; Coach Me</button>
+      <div id="coachOutput" style="margin-top:16px;"></div>
+
+      <div style="margin-top:22px;">
+        <h3 style="margin:0 0 10px 0; font-size:1rem;">Past Coaching &amp; Mistakes</h3>
+        <div id="mistakesHistory"></div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="card" style="display:none;">
+      <label>Note Title</label>
+      <input id="noteTitle" placeholder="e.g. Obligations & Contracts Digest - Week 3" />
+      <label>Notes / Case Summary / Syllabus Text</label>
+      <textarea id="noteContent" rows="5" placeholder="Paste lecture notes, doctrines, or reading summaries to save for this subject..."></textarea>
+      <button id="saveNoteBtn" class="primary" onclick="saveMaterial()">Save Note to Subject</button>
+      <div id="notesStatus" style="margin-top:10px;"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+      <label>Or Upload a .pdf, .txt, or .md File</label>
+      <input id="noteFileTitle" placeholder="Optional custom title (defaults to filename)" />
+      <input id="noteFileInput" type="file" accept=".pdf,.txt,.md,text/plain,application/pdf" />
+      <button id="uploadNoteBtn" class="secondary" onclick="uploadMaterialFile()">Upload &amp; Extract Note</button>
+      <div id="uploadStatus" style="margin-top:10px;"></div>
+
+      <div id="materialsList" style="margin-top:16px;"></div>
+    </section>
+
+    <section id="tab-break" class="card" style="display:none;">
+      <div class="game-mode-bar">
+        <button id="modeMergeBtn" class="tab-btn active" onclick="setBreakMode('merge')">
+          Warm-Up: Mini Merge (2048)
+        </button>
+        <button id="modeFitBtn" class="tab-btn" onclick="setBreakMode('fit')">
+          Active Reset: Block Fit
+        </button>
+        <button id="modeSudokuBtn" class="tab-btn" onclick="setBreakMode('sudoku')">
+          Logic Puzzle: 9x9 Sudoku
+        </button>
+      </div>
+
+      <div id="break-merge">
+        <div class="sub-card" style="margin-bottom:14px;">
+          <strong>Pre-Study Warm-Up:</strong> Slide and merge matching numbers to get your pattern planning warmed up before readings or quizzes. Hit <strong>64</strong> whenever you're ready to jump in.
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="stat-pills">
+            <span class="stat-pill">Score: <strong id="mergeScore">0</strong></span>
+            <span class="stat-pill">Best Tile: <strong id="mergeBest">2</strong></span>
+          </div>
+          <button class="secondary" onclick="initMergeGame()">New Grid</button>
+        </div>
+
+        <div class="game-stage">
+          <div id="mergeBoard" class="merge-board" role="grid" aria-label="2048 Mini Merge Board"></div>
+          <div>
+            <div class="sub-caption" style="margin-bottom:8px;">Use Arrow keys / WASD or tap buttons:</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 58px); gap:6px; margin-bottom:14px;">
+              <div></div>
+              <button class="secondary" onclick="stepMerge('up')">↑</button>
+              <div></div>
+              <button class="secondary" onclick="stepMerge('left')">←</button>
+              <button class="secondary" onclick="stepMerge('down')">↓</button>
+              <button class="secondary" onclick="stepMerge('right')">→</button>
+            </div>
+            <div id="mergeStatus" class="sub-caption"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+              <button class="primary" onclick="switchTab('quiz')">Go to Practice Quiz</button>
+              <button class="secondary" onclick="switchTab('flashcards')">Review Flashcards</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="break-fit" style="display:none;">
+        <div class="sub-card" style="margin-bottom:14px;">
+          <strong>Active Break Reset:</strong> Pieces descend steadily so you stay engaged—stack smart, clear lines, and hard-drop when you spot a clean fit. Grab water and rest your eyes when you're recharged!
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="stat-pills">
+            <span class="stat-pill">Lines: <strong id="fitLines">0</strong></span>
+            <span class="stat-pill">Score: <strong id="fitScore">0</strong></span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="fitPauseBtn" class="secondary" onclick="toggleFitPause()">Pause</button>
+            <button class="secondary" onclick="initFitGame()">New Board</button>
+          </div>
+        </div>
+
+        <div class="game-stage">
+          <div id="fitBoard" class="fit-board" role="grid" aria-label="Block Fit Grid"></div>
+          <div>
+            <div class="sub-caption" style="margin-bottom:6px; font-weight:600;">Next Piece</div>
+            <div id="fitNextPreview" class="preview-box" style="margin-bottom:14px;" aria-hidden="true"></div>
+
+            <div class="sub-caption" style="margin-bottom:8px;">Controls (Arrows / WASD + Space to drop):</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+              <button class="secondary" onclick="moveFit(-1, 0)">← Left</button>
+              <button class="secondary" onclick="rotateFit()">↻ Rotate</button>
+              <button class="secondary" onclick="moveFit(1, 0)">Right →</button>
+              <button class="secondary" onclick="stepFitDown()">↓ Drop</button>
+              <button class="primary" onclick="hardDropFit()">⚡ Hard Drop</button>
+            </div>
+            <div id="fitStatus" class="sub-caption"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="break-sudoku" style="display:none;">
+        <div class="sub-card" style="margin-bottom:14px;">
+          <strong>9x9 Sudoku:</strong> Fill each row, column, and <strong>3x3</strong> box with <strong>1–9</strong> without repeats.
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div class="stat-pills">
+            <span class="stat-pill">Filled: <strong id="sudokuFilled">0 / 81</strong></span>
+            <span class="stat-pill">Puzzle: <strong id="sudokuPuzzleLabel">#1</strong></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="secondary" onclick="checkSudokuBoard()">Check Board</button>
+            <button class="secondary" onclick="nextSudokuPuzzle()">New Puzzle</button>
+          </div>
+        </div>
+
+        <div class="game-stage">
+          <div id="sudokuBoard" class="sudoku-board" role="grid" aria-label="9x9 Sudoku Grid"></div>
+          <div>
+            <div class="sub-caption" style="margin-bottom:8px;">Tap a cell, then pick 1–9 (or type on keyboard):</div>
+            <div class="sudoku-keypad">
+              <button class="secondary" onclick="setSudokuValue(1)">1</button>
+              <button class="secondary" onclick="setSudokuValue(2)">2</button>
+              <button class="secondary" onclick="setSudokuValue(3)">3</button>
+              <button class="secondary" onclick="setSudokuValue(4)">4</button>
+              <button class="secondary" onclick="setSudokuValue(5)">5</button>
+              <button class="secondary" onclick="setSudokuValue(6)">6</button>
+              <button class="secondary" onclick="setSudokuValue(7)">7</button>
+              <button class="secondary" onclick="setSudokuValue(8)">8</button>
+              <button class="secondary" onclick="setSudokuValue(9)">9</button>
+            </div>
+            <button class="secondary" style="margin-bottom:12px;" onclick="setSudokuValue(0)">Clear Cell</button>
+            <div id="sudokuStatus" class="sub-caption"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      Study aid only: Always verify statutes, cases, treaties, and citations against official texts and class syllabi.
+    </div>
+  </main>
+</div>
+
+<script>
+  const ALLOWED_THEMES = ['cozy', 'blush', 'clean', 'dark'];
+  const THEME_PATTERN_HEX = {
+    cozy: '%234a6b5d',
+    blush: '%238c4f5e',
+    clean: '%2335588a',
+    dark: '%239ab8e6'
+  };
+
+  function applyCourseBackground(themeName) {
+    const el = document.getElementById('courseBg');
+    if (!el) return;
+    const strokeHex = THEME_PATTERN_HEX[themeName] || THEME_PATTERN_HEX.cozy;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'>` +
+      `<g fill='none' stroke='${strokeHex}' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'>` +
+      `<path d='M48 24v34M34 32h28M28 42l6-10 6 10a6 6 0 0 1-12 0zM62 42l6-10 6 10a6 6 0 0 1-12 0z'/>` +
+      `<path d='M124 128h36a6 6 0 0 1 6 6v28a4 4 0 0 0-4-4h-38zM160 128v30'/>` +
+      `<circle cx='144' cy='52' r='11'/><path d='M144 45v7l5 3'/>` +
+      `<line x1='32' y1='136' x2='76' y2='136'/><line x1='32' y1='146' x2='68' y2='146'/><line x1='32' y1='156' x2='60' y2='156'/>` +
+      `</g></svg>`;
+    el.style.backgroundImage = `url("data:image/svg+xml,${svg}")`;
+  }
+
+  function resetBackgroundMotion() {
+    document.documentElement.style.setProperty('--bg-x', '0px');
+    document.documentElement.style.setProperty('--bg-y', '0px');
+    document.documentElement.style.setProperty('--glow-x', '50%');
+    document.documentElement.style.setProperty('--glow-y', '30%');
+  }
+
+  function setPatternEnabled(enabled) {
+    const state = enabled ? 'on' : 'off';
+    document.documentElement.setAttribute('data-pattern', state);
+    if (!enabled) resetBackgroundMotion();
+    const btn = document.getElementById('patternToggleBtn');
+    if (btn) btn.textContent = enabled ? 'Motif: On' : 'Motif: Off';
+    try {
+      localStorage.setItem('study_partner_pattern', state);
+    } catch (_) {}
+  }
+
+  function togglePattern() {
+    const current = document.documentElement.getAttribute('data-pattern') !== 'off';
+    setPatternEnabled(!current);
+  }
+
+  function setTheme(themeName) {
+    const chosen = ALLOWED_THEMES.includes(themeName) ? themeName : 'cozy';
+    document.documentElement.setAttribute('data-theme', chosen);
+    applyCourseBackground(chosen);
+    try {
+      localStorage.setItem('study_partner_theme', chosen);
+    } catch (_) {}
+    document.querySelectorAll('.theme-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeChoice === chosen);
+    });
+  }
+
+  (function initInteractiveBackground() {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    let rafId = null;
+    let latestEvent = null;
+
+    function updateMotion() {
+      rafId = null;
+      if (!latestEvent || document.documentElement.getAttribute('data-pattern') === 'off') return;
+      const w = Math.max(window.innerWidth, 1);
+      const h = Math.max(window.innerHeight, 1);
+      const nx = (latestEvent.clientX / w) - 0.5;
+      const ny = (latestEvent.clientY / h) - 0.5;
+      const shiftX = (-nx * 24).toFixed(1);
+      const shiftY = (-ny * 24).toFixed(1);
+
+      document.documentElement.style.setProperty('--bg-x', `${shiftX}px`);
+      document.documentElement.style.setProperty('--bg-y', `${shiftY}px`);
+      document.documentElement.style.setProperty('--glow-x', `${latestEvent.clientX}px`);
+      document.documentElement.style.setProperty('--glow-y', `${latestEvent.clientY}px`);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      latestEvent = e;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateMotion);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', resetBackgroundMotion);
+  })();
+
+  (function initThemeAndPattern() {
+    let savedTheme = 'cozy';
+    let savedPattern = 'on';
+    try {
+      savedTheme = localStorage.getItem('study_partner_theme') || 'cozy';
+      savedPattern = localStorage.getItem('study_partner_pattern') || 'on';
+    } catch (_) {}
+    setTheme(savedTheme);
+    setPatternEnabled(savedPattern !== 'off');
+  })();
+
+  let subjects = [];
+  let activeSubjectId = null;
+  let subjectMaterials = [];
+  let currentQuizQuestions = [];
+  let savedQuizzes = [];
+  let subjectFlashcards = [];
+  let subjectMistakes = [];
+  let activeTabName = 'quiz';
+  let activeBreakMode = 'merge';
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatRichText(value) {
+    const safe = escapeHtml(value);
+    return safe
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*(?!\*)([^*]+?)\*(?!\*)/g, '$1<em>$2</em>')
+      .replace(/\r?\n/g, '<br>');
+  }
+
+  function renderError(message) {
+    return `<div class="error-box">${escapeHtml(message)}</div>`;
+  }
+
+  async function apiJson(url, options = {}) {
+    const res = await fetch(url, options);
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (_) {
+      data = null;
+    }
+    if (!res.ok) {
+      const detail = data && (data.detail || data.message)
+        ? String(data.detail || data.message)
+        : `Request failed with status ${res.status}.`;
+      throw new Error(detail);
+    }
+    return data;
+  }
+
+  async function loadSubjects() {
+    try {
+      subjects = await apiJson('/api/subjects');
+      if (subjects.length && !activeSubjectId) {
+        activeSubjectId = subjects[0].id;
+      }
+      renderSubjects();
+      renderActiveSubject();
+      await refreshSubjectViews();
+    } catch (err) {
+      document.getElementById('activeTitle').textContent = 'Unable to load subjects';
+      document.getElementById('activeMeta').innerHTML = renderError(err.message);
+    }
+  }
+
+  async function refreshSubjectViews() {
+    await Promise.all([loadFlashcards(), loadMaterials(), loadMistakes(), loadSavedQuizzes()]);
+    renderMasteryTracker();
+  }
+
+  function renderMasteryTracker() {
+    const el = document.getElementById('masteryBar');
+    if (!el || !activeSubjectId) return;
+
+    const totalCards = subjectFlashcards.length;
+    const masteredCards = subjectFlashcards.filter(c => !c.needs_review).length;
+    const pct = totalCards ? Math.round((masteredCards / totalCards) * 100) : 0;
+
+    const missedTopics = subjectMistakes
+      .map(m => (m.missing_concept || '').trim())
+      .filter(Boolean)
+      .slice(0, 3);
+
+    el.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <strong style="font-size:0.9rem;">Subject Mastery · ${pct}%</strong>
+        <div class="stat-pills">
+          <span class="stat-pill">${masteredCards} / ${totalCards} cards mastered</span>
+          <span class="stat-pill">${subjectMistakes.length} coaching log(s)</span>
+          <span class="stat-pill">${savedQuizzes.length} saved quiz(zes)</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${pct}%;"></div>
+      </div>
+      <div class="sub-caption">
+        ${missedTopics.length ? `Recent focus areas: ${escapeHtml(missedTopics.join(' • '))}` : 'No recurring gaps logged yet — keep going!'}
+      </div>
+    `;
+  }
+
+  function badgeClass(type) {
+    const t = String(type || '').toLowerCase();
+    if (t === 'policy') return 'type-policy';
+    if (t === 'management') return 'type-management';
+    return 'type-law';
+  }
+
+  function subjectTypeIcon(type) {
+    const t = String(type || '').toLowerCase();
+    if (t === 'policy') {
+      return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    }
+    if (t === 'management') {
+      return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`;
+    }
+    return `<svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 13l3-6 3 6a3 3 0 0 1-6 0z"/><path d="M15 13l3-6 3 6a3 3 0 0 1-6 0z"/></svg>`;
+  }
+
+  function renderTypeBadge(type) {
+    return `<span class="type-badge ${badgeClass(type)}">${subjectTypeIcon(type)}${escapeHtml(type)}</span>`;
+  }
+
+  function renderSubjects() {
+    const el = document.getElementById('subjectsList');
+    el.innerHTML = subjects.map(s => `
+      <button class="subj-btn ${s.id === activeSubjectId ? 'active' : ''}" onclick="selectSubject(${Number(s.id)})">
+        <div class="subj-top">
+          <span class="subj-code">${escapeHtml(s.code)}</span>
+          ${renderTypeBadge(s.subject_type)}
+        </div>
+        <div>${escapeHtml(s.title)}</div>
+      </button>
+    `).join('');
+  }
+
+  function renderActiveSubject() {
+    const s = subjects.find(x => x.id === activeSubjectId);
+    if (!s) return;
+    document.getElementById('activeTitle').textContent = `${s.code} — ${s.title}`;
+    document.getElementById('activeTypeBadge').innerHTML = renderTypeBadge(s.subject_type);
+    document.getElementById('activeMeta').textContent = `${s.semester} · ${s.focus_notes}`;
+  }
+
+  async function selectSubject(id) {
+    activeSubjectId = id;
+    renderSubjects();
+    renderActiveSubject();
+    await refreshSubjectViews();
+  }
+
+  async function addSubject() {
+    const codeEl = document.getElementById('newCode');
+    const titleEl = document.getElementById('newTitle');
+    const typeEl = document.getElementById('newType');
+    const errEl = document.getElementById('subjectError');
+    const btn = document.getElementById('addSubjectBtn');
+
+    errEl.innerHTML = '';
+    const code = codeEl.value.trim();
+    const title = titleEl.value.trim();
+    if (!code || !title) {
+      errEl.innerHTML = renderError('Please enter both a subject code and title.');
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      const created = await apiJson('/api/subjects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, title, subject_type: typeEl.value })
+      });
+      codeEl.value = '';
+      titleEl.value = '';
+      activeSubjectId = created.id;
+      await loadSubjects();
+    } catch (err) {
+      errEl.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function switchTab(tab) {
+    activeTabName = tab;
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    ['quiz', 'flashcards', 'coach', 'notes', 'break'].forEach(t => {
+      document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+    });
+    syncFitGravityLoop();
+  }
+
+  function setBreakMode(mode) {
+    if (mode === 'fit') activeBreakMode = 'fit';
+    else if (mode === 'sudoku') activeBreakMode = 'sudoku';
+    else activeBreakMode = 'merge';
+
+    document.getElementById('modeMergeBtn').classList.toggle('active', activeBreakMode === 'merge');
+    document.getElementById('modeFitBtn').classList.toggle('active', activeBreakMode === 'fit');
+    document.getElementById('modeSudokuBtn').classList.toggle('active', activeBreakMode === 'sudoku');
+
+    document.getElementById('break-merge').style.display = activeBreakMode === 'merge' ? 'block' : 'none';
+    document.getElementById('break-fit').style.display = activeBreakMode === 'fit' ? 'block' : 'none';
+    document.getElementById('break-sudoku').style.display = activeBreakMode === 'sudoku' ? 'block' : 'none';
+    syncFitGravityLoop();
+  }
+
+  /* --- Warm-Up Mini Merge (2048-style) --- */
+  let mergeGrid = [];
+  let mergeScore = 0;
+  let lastPopCoords = new Set();
+
+  function spawnMergeTile() {
+    const empty = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (!mergeGrid[r][c]) empty.push([r, c]);
+      }
+    }
+    if (!empty.length) return;
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    mergeGrid[r][c] = Math.random() < 0.85 ? 2 : 4;
+    lastPopCoords.add(`${r},${c}`);
+  }
+
+  function initMergeGame() {
+    mergeGrid = [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]
+    ];
+    mergeScore = 0;
+    lastPopCoords = new Set();
+    spawnMergeTile();
+    spawnMergeTile();
+    document.getElementById('mergeStatus').textContent = 'Warm-up active: hit 64 whenever you feel ready to jump into study mode.';
+    renderMergeBoard();
+  }
+
+  function slideAndMergeLine(line) {
+    const compact = line.filter(v => v !== 0);
+    const merged = [];
+    const mergedIndices = new Set();
+    let gained = 0;
+    for (let i = 0; i < compact.length; i++) {
+      if (i + 1 < compact.length && compact[i] === compact[i + 1]) {
+        const val = compact[i] * 2;
+        mergedIndices.add(merged.length);
+        merged.push(val);
+        gained += val;
+        i += 1;
+      } else {
+        merged.push(compact[i]);
+      }
+    }
+    while (merged.length < 4) merged.push(0);
+    return { row: merged, gained, mergedIndices };
+  }
+
+  function stepMerge(dir) {
+    let moved = false;
+    let totalGained = 0;
+    const next = mergeGrid.map(r => [...r]);
+    lastPopCoords = new Set();
+
+    if (dir === 'left' || dir === 'right') {
+      for (let r = 0; r < 4; r++) {
+        const src = dir === 'left' ? next[r] : [...next[r]].reverse();
+        const { row, gained, mergedIndices } = slideAndMergeLine(src);
+        const finalRow = dir === 'left' ? row : row.reverse();
+        if (finalRow.some((v, idx) => v !== next[r][idx])) moved = true;
+        mergedIndices.forEach(idx => {
+          const colIdx = dir === 'left' ? idx : 3 - idx;
+          lastPopCoords.add(`${r},${colIdx}`);
+        });
+        next[r] = finalRow;
+        totalGained += gained;
+      }
+    } else {
+      for (let c = 0; c < 4; c++) {
+        const col = [0, 1, 2, 3].map(r => next[r][c]);
+        const src = dir === 'up' ? col : [...col].reverse();
+        const { row, gained, mergedIndices } = slideAndMergeLine(src);
+        const finalCol = dir === 'up' ? row : row.reverse();
+        mergedIndices.forEach(idx => {
+          const rowIdx = dir === 'up' ? idx : 3 - idx;
+          lastPopCoords.add(`${rowIdx},${c}`);
+        });
+        for (let r = 0; r < 4; r++) {
+          if (next[r][c] !== finalCol[r]) moved = true;
+          next[r][c] = finalCol[r];
+        }
+        totalGained += gained;
+      }
+    }
+
+    if (!moved) return;
+    mergeGrid = next;
+    mergeScore += totalGained;
+    spawnMergeTile();
+    renderMergeBoard();
+
+    const best = Math.max(...mergeGrid.flat(), 2);
+    if (best >= 64) {
+      document.getElementById('mergeStatus').innerHTML = '<strong>Brain warmed up!</strong> You hit 64+ — ready for a quick quiz or flashcard round?';
+    }
+  }
+
+  function renderMergeBoard() {
+    const boardEl = document.getElementById('mergeBoard');
+    if (!boardEl) return;
+    const best = Math.max(...mergeGrid.flat(), 2);
+    document.getElementById('mergeScore').textContent = String(mergeScore);
+    document.getElementById('mergeBest').textContent = String(best);
+
+    const html = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const val = mergeGrid[r][c];
+        const classes = ['merge-tile'];
+        if (val) classes.push(`val-${val}`);
+        if (lastPopCoords.has(`${r},${c}`)) classes.push('pop');
+        html.push(`<div class="${classes.join(' ')}">${val ? val : ''}</div>`);
+      }
+    }
+    boardEl.innerHTML = html.join('');
+    lastPopCoords = new Set();
+  }
+
+  /* --- Active Reset: Block Fit (Tetris-style with gravity, next piece, & hard drop) --- */
+  const FIT_COLS = 10;
+  const FIT_ROWS = 16;
+  const FIT_SHAPES = [
+    [[1, 1, 1, 1]],
+    [[1, 1], [1, 1]],
+    [[0, 1, 0], [1, 1, 1]],
+    [[1, 1, 0], [0, 1, 1]],
+    [[0, 1, 1], [1, 1, 0]],
+    [[1, 0, 0], [1, 1, 1]],
+    [[0, 0, 1], [1, 1, 1]]
+  ];
+
+  let fitBoard = [];
+  let fitPiece = null;
+  let fitNextMatrix = null;
+  let fitLines = 0;
+  let fitScore = 0;
+  let fitPaused = false;
+  let fitFlashingRows = new Set();
+  let fitTimerId = null;
+
+  function randomShape() {
+    return FIT_SHAPES[Math.floor(Math.random() * FIT_SHAPES.length)].map(r => [...r]);
+  }
+
+  function rotateMatrix(mat) {
+    const rows = mat.length;
+    const cols = mat[0].length;
+    const out = Array.from({ length: cols }, () => Array(rows).fill(0));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        out[c][rows - 1 - r] = mat[r][c];
+      }
+    }
+    return out;
+  }
+
+  function canPlaceFit(matrix, px, py) {
+    for (let r = 0; r < matrix.length; r++) {
+      for (let c = 0; c < matrix[r].length; c++) {
+        if (!matrix[r][c]) continue;
+        const nx = px + c;
+        const ny = py + r;
+        if (nx < 0 || nx >= FIT_COLS || ny >= FIT_ROWS) return false;
+        if (ny >= 0 && fitBoard[ny][nx]) return false;
+      }
+    }
+    return true;
+  }
+
+  function spawnFitPiece() {
+    const base = (fitNextMatrix || randomShape()).map(r => [...r]);
+    fitNextMatrix = randomShape();
+    const x = Math.floor((FIT_COLS - base[0].length) / 2);
+    const y = 0;
+    if (!canPlaceFit(base, x, y)) {
+      fitBoard = Array.from({ length: FIT_ROWS }, () => Array(FIT_COLS).fill(0));
+      document.getElementById('fitStatus').textContent = 'Stack topped out — fresh board started! Take a breath or grab water.';
+    }
+    fitPiece = { matrix: base, x, y };
+    renderFitNextPreview();
+  }
+
+  function renderFitNextPreview() {
+    const el = document.getElementById('fitNextPreview');
+    if (!el || !fitNextMatrix) return;
+    const cells = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const active = fitNextMatrix[r] && fitNextMatrix[r][c];
+        cells.push(`<div class="preview-cell ${active ? 'on' : ''}"></div>`);
+      }
+    }
+    el.innerHTML = cells.join('');
+  }
+
+  function lockFitPiece() {
+    for (let r = 0; r < fitPiece.matrix.length; r++) {
+      for (let c = 0; c < fitPiece.matrix[r].length; c++) {
+        if (fitPiece.matrix[r][c] && fitPiece.y + r >= 0) {
+          fitBoard[fitPiece.y + r][fitPiece.x + c] = 1;
+        }
+      }
+    }
+
+    const fullRowIndices = [];
+    for (let r = 0; r < FIT_ROWS; r++) {
+      if (fitBoard[r].every(cell => cell === 1)) {
+        fullRowIndices.push(r);
+      }
+    }
+
+    if (fullRowIndices.length > 0) {
+      const cleared = fullRowIndices.length;
+      fitLines += cleared;
+      fitScore += cleared * cleared * 25;
+      fitFlashingRows = new Set(fullRowIndices);
+      renderFitBoard();
+      document.getElementById('fitStatus').innerHTML = `<strong>Nice clear!</strong> Cleared ${cleared} line(s) — stay sharp or take a quick sip of water.`;
+      setTimeout(() => {
+        fitFlashingRows = new Set();
+        fitBoard = fitBoard.filter((_, idx) => !fullRowIndices.includes(idx));
+        while (fitBoard.length < FIT_ROWS) {
+          fitBoard.unshift(Array(FIT_COLS).fill(0));
+        }
+        spawnFitPiece();
+        renderFitBoard();
+      }, 170);
+      return;
+    }
+
+    spawnFitPiece();
+    renderFitBoard();
+  }
+
+  function moveFit(dx, dy) {
+    if (!fitPiece || fitPaused || fitFlashingRows.size > 0) return false;
+    if (canPlaceFit(fitPiece.matrix, fitPiece.x + dx, fitPiece.y + dy)) {
+      fitPiece.x += dx;
+      fitPiece.y += dy;
+      renderFitBoard();
+      return true;
+    }
+    return false;
+  }
+
+  function rotateFit() {
+    if (!fitPiece || fitPaused || fitFlashingRows.size > 0) return;
+    const rotated = rotateMatrix(fitPiece.matrix);
+    if (canPlaceFit(rotated, fitPiece.x, fitPiece.y)) {
+      fitPiece.matrix = rotated;
+      renderFitBoard();
+    }
+  }
+
+  function stepFitDown() {
+    if (!fitPiece || fitPaused || fitFlashingRows.size > 0) return;
+    if (!moveFit(0, 1)) {
+      lockFitPiece();
+    }
+  }
+
+  function hardDropFit() {
+    if (!fitPiece || fitPaused || fitFlashingRows.size > 0) return;
+    let dropped = 0;
+    while (canPlaceFit(fitPiece.matrix, fitPiece.x, fitPiece.y + 1)) {
+      fitPiece.y += 1;
+      dropped += 1;
+    }
+    if (dropped > 0) {
+      fitScore += dropped * 2;
+    }
+    lockFitPiece();
+  }
+
+  function toggleFitPause() {
+    fitPaused = !fitPaused;
+    const btn = document.getElementById('fitPauseBtn');
+    if (btn) btn.textContent = fitPaused ? 'Resume' : 'Pause';
+    document.getElementById('fitStatus').textContent = fitPaused
+      ? 'Paused — rest your eyes for a moment.'
+      : 'Running — line up clean fits and clear rows.';
+  }
+
+  function syncFitGravityLoop() {
+    const shouldRun = activeTabName === 'break' && activeBreakMode === 'fit';
+    if (shouldRun && !fitTimerId) {
+      fitTimerId = window.setInterval(() => {
+        if (!fitPaused && fitFlashingRows.size === 0) {
+          stepFitDown();
+        }
+      }, 650);
+    } else if (!shouldRun && fitTimerId) {
+      window.clearInterval(fitTimerId);
+      fitTimerId = null;
+    }
+  }
+
+  function initFitGame() {
+    fitBoard = Array.from({ length: FIT_ROWS }, () => Array(FIT_COLS).fill(0));
+    fitNextMatrix = randomShape();
+    fitLines = 0;
+    fitScore = 0;
+    fitPaused = false;
+    fitFlashingRows = new Set();
+    const btn = document.getElementById('fitPauseBtn');
+    if (btn) btn.textContent = 'Pause';
+    document.getElementById('fitStatus').textContent = 'Active gravity on: use Arrows/WASD to steer & Space to hard-drop.';
+    spawnFitPiece();
+    renderFitBoard();
+  }
+
+  function renderFitBoard() {
+    const boardEl = document.getElementById('fitBoard');
+    if (!boardEl) return;
+    document.getElementById('fitLines').textContent = String(fitLines);
+    document.getElementById('fitScore').textContent = String(fitScore);
+
+    const activeSet = new Set();
+    if (fitPiece && fitFlashingRows.size === 0) {
+      for (let r = 0; r < fitPiece.matrix.length; r++) {
+        for (let c = 0; c < fitPiece.matrix[r].length; c++) {
+          if (fitPiece.matrix[r][c]) {
+            activeSet.add(`${fitPiece.y + r},${fitPiece.x + c}`);
+          }
+        }
+      }
+    }
+
+    const cells = [];
+    for (let r = 0; r < FIT_ROWS; r++) {
+      for (let c = 0; c < FIT_COLS; c++) {
+        let cls = 'fit-cell';
+        if (fitFlashingRows.has(r)) cls += ' flash';
+        else if (activeSet.has(`${r},${c}`)) cls += ' active';
+        else if (fitBoard[r][c]) cls += ' locked';
+        cells.push(`<div class="${cls}"></div>`);
+      }
+    }
+    boardEl.innerHTML = cells.join('');
+  }
+
+  /* --- Logic Puzzle: Full 9x9 Sudoku (9 rows, 9 columns, nine 3x3 boxes, 1-9) --- */
+  function isSafe9x9(grid, r, c, val) {
+    if (!val) return true;
+    for (let i = 0; i < 9; i++) {
+      if (i !== c && grid[r][i] === val) return false;
+      if (i !== r && grid[i][c] === val) return false;
+    }
+    const br = Math.floor(r / 3) * 3;
+    const bc = Math.floor(c / 3) * 3;
+    for (let rr = br; rr < br + 3; rr++) {
+      for (let cc = bc; cc < bc + 3; cc++) {
+        if ((rr !== r || cc !== c) && grid[rr][cc] === val) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function buildSolved9x9Grid() {
+    const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+    const pattern = (r, c) => (r * 3 + Math.floor(r / 3) + c) % 9;
+    const rows = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const cols = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+    function shuffleBand(arr) {
+      for (let b = 0; b < 9; b += 3) {
+        const slice = arr.slice(b, b + 3).sort(() => Math.random() - 0.5);
+        for (let i = 0; i < 3; i++) arr[b + i] = slice[i];
+      }
+    }
+
+    shuffleBand(rows);
+    shuffleBand(cols);
+
+    return rows.map(r => cols.map(c => nums[pattern(r, c)]));
+  }
+
+  function generateBalanced9x9Puzzle(maxPerRow = 3, maxPerCol = 3, targetClues = 28) {
+    const solved = buildSolved9x9Grid();
+    const givens = Array.from({ length: 9 }, () => Array(9).fill(0));
+    const rowCounts = Array(9).fill(0);
+    const colCounts = Array(9).fill(0);
+
+    const coords = [];
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        coords.push([r, c]);
+      }
+    }
+    coords.sort(() => Math.random() - 0.5);
+
+    let placed = 0;
+    for (const [r, c] of coords) {
+      if (placed >= targetClues) break;
+      if (rowCounts[r] >= maxPerRow || colCounts[c] >= maxPerCol) continue;
+      givens[r][c] = solved[r][c];
+      rowCounts[r] += 1;
+      colCounts[c] += 1;
+      placed += 1;
+    }
+
+    for (let r = 0; r < 9 && placed < targetClues; r++) {
+      for (let c = 0; c < 9 && placed < targetClues; c++) {
+        if (givens[r][c] === 0 && rowCounts[r] < maxPerRow + 1 && colCounts[c] < maxPerCol + 1) {
+          givens[r][c] = solved[r][c];
+          rowCounts[r] += 1;
+          colCounts[c] += 1;
+          placed += 1;
+        }
+      }
+    }
+
+    return givens;
+  }
+
+  const SUDOKU_PUZZLES = [
+    generateBalanced9x9Puzzle(3, 3, 28),
+    generateBalanced9x9Puzzle(3, 3, 28),
+    generateBalanced9x9Puzzle(3, 3, 28)
+  ];
+
+  let sudokuPuzzleIdx = 0;
+  let sudokuGivens = [];
+  let sudokuBoard = [];
+  let sudokuSelected = [0, 0];
+
+  function loadSudokuPuzzle(idx) {
+    sudokuPuzzleIdx = idx % SUDOKU_PUZZLES.length;
+    let p = SUDOKU_PUZZLES[sudokuPuzzleIdx];
+    const nonZeroCount = p.flat().filter(Boolean).length;
+    if (!nonZeroCount) {
+      p = generateBalanced9x9Puzzle(3, 3, 28);
+      SUDOKU_PUZZLES[sudokuPuzzleIdx] = p;
+    }
+    sudokuGivens = p.map(r => [...r]);
+    sudokuBoard = p.map(r => [...r]);
+    sudokuSelected = [0, 0];
+    document.getElementById('sudokuPuzzleLabel').textContent = `#${sudokuPuzzleIdx + 1}`;
+    document.getElementById('sudokuStatus').textContent = 'Every row, column, and 3x3 box uses 1–9 once — ~28 starting clues so there is plenty to solve.';
+    renderSudokuBoard();
+  }
+
+  function nextSudokuPuzzle() {
+    const nextIdx = (sudokuPuzzleIdx + 1) % SUDOKU_PUZZLES.length;
+    SUDOKU_PUZZLES[nextIdx] = generateBalanced9x9Puzzle(3, 3, 28);
+    loadSudokuPuzzle(sudokuPuzzleIdx + 1);
+  }
+
+  function selectSudokuCell(r, c) {
+    sudokuSelected = [r, c];
+    renderSudokuBoard();
+  }
+
+  function setSudokuValue(val) {
+    const [r, c] = sudokuSelected;
+    if (sudokuGivens[r][c] !== 0) {
+      document.getElementById('sudokuStatus').textContent = 'That cell is a starting clue — pick an open cell.';
+      return;
+    }
+    sudokuBoard[r][c] = val;
+    renderSudokuBoard();
+    checkSudokuCompletion();
+  }
+
+  function getSudokuConflicts() {
+    const conflicts = new Set();
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const val = sudokuBoard[r][c];
+        if (!val) continue;
+        if (!isSafe9x9(sudokuBoard, r, c, val)) {
+          conflicts.add(`${r},${c}`);
+        }
+      }
+    }
+    return conflicts;
+  }
+
+  function checkSudokuCompletion() {
+    const conflicts = getSudokuConflicts();
+    const allFilled = sudokuBoard.every(row => row.every(v => v >= 1 && v <= 9));
+    if (allFilled && conflicts.size === 0) {
+      document.getElementById('sudokuStatus').innerHTML = '<strong>Puzzle solved!</strong> All 81 cells are filled with no rule conflicts.';
+    }
+  }
+
+  function checkSudokuBoard() {
+    const conflicts = getSudokuConflicts();
+    const allFilled = sudokuBoard.every(row => row.every(v => v >= 1 && v <= 9));
+    if (conflicts.size > 0) {
+      document.getElementById('sudokuStatus').textContent = `Found ${conflicts.size} conflicting cell(s) highlighted in red.`;
+    } else if (allFilled) {
+      document.getElementById('sudokuStatus').innerHTML = '<strong>All 81 cells valid!</strong> Great deduction.';
+    } else {
+      document.getElementById('sudokuStatus').textContent = 'No rule conflicts so far — keep filling in!';
+    }
+  }
+
+  function renderSudokuCellButton(r, c, conflicts) {
+    const val = sudokuBoard[r][c];
+    const isGiven = sudokuGivens[r][c] !== 0;
+    const isSelected = sudokuSelected[0] === r && sudokuSelected[1] === c;
+    const isConflict = conflicts.has(`${r},${c}`);
+
+    const classes = ['sudoku-cell'];
+    if (isGiven) classes.push('given');
+    if (isSelected) classes.push('selected');
+    if (isConflict) classes.push('conflict');
+
+    return `<button type="button" class="${classes.join(' ')}" onclick="selectSudokuCell(${r}, ${c})">${val || ''}</button>`;
+  }
+
+  function renderSudokuBoard() {
+    const boardEl = document.getElementById('sudokuBoard');
+    if (!boardEl) return;
+
+    const conflicts = getSudokuConflicts();
+    let filledCount = 0;
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (sudokuBoard[r][c]) filledCount += 1;
+      }
+    }
+
+    const boxes = [];
+    for (let br = 0; br < 9; br += 3) {
+      for (let bc = 0; bc < 9; bc += 3) {
+        const innerCells = [];
+        for (let r = br; r < br + 3; r++) {
+          for (let c = bc; c < bc + 3; c++) {
+            innerCells.push(renderSudokuCellButton(r, c, conflicts));
+          }
+        }
+        boxes.push(`<div class="sudoku-section" role="group" aria-label="Box (${br / 3 + 1}, ${bc / 3 + 1})">${innerCells.join('')}</div>`);
+      }
+    }
+    boardEl.innerHTML = boxes.join('');
+
+    const filledEl = document.getElementById('sudokuFilled');
+    if (filledEl) filledEl.textContent = `${filledCount} / 81`;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (activeTabName !== 'break') return;
+
+    const k = e.key.toLowerCase();
+    if (activeBreakMode === 'merge') {
+      if (k === 'arrowleft' || k === 'a') { e.preventDefault(); stepMerge('left'); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); stepMerge('right'); }
+      else if (k === 'arrowup' || k === 'w') { e.preventDefault(); stepMerge('up'); }
+      else if (k === 'arrowdown' || k === 's') { e.preventDefault(); stepMerge('down'); }
+    } else if (activeBreakMode === 'fit') {
+      if (k === 'arrowleft' || k === 'a') { e.preventDefault(); moveFit(-1, 0); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); moveFit(1, 0); }
+      else if (k === 'arrowup' || k === 'w') { e.preventDefault(); rotateFit(); }
+      else if (k === 'arrowdown' || k === 's') { e.preventDefault(); stepFitDown(); }
+      else if (e.code === 'Space') { e.preventDefault(); hardDropFit(); }
+      else if (k === 'p') { e.preventDefault(); toggleFitPause(); }
+    } else if (activeBreakMode === 'sudoku') {
+      if (['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key)) {
+        e.preventDefault();
+        setSudokuValue(Number(e.key));
+      } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+        e.preventDefault();
+        setSudokuValue(0);
+      } else if (k === 'arrowup') {
+        e.preventDefault();
+        selectSudokuCell((sudokuSelected[0] + 8) % 9, sudokuSelected[1]);
+      } else if (k === 'arrowdown') {
+        e.preventDefault();
+        selectSudokuCell((sudokuSelected[0] + 1) % 9, sudokuSelected[1]);
+      } else if (k === 'arrowleft') {
+        e.preventDefault();
+        selectSudokuCell(sudokuSelected[0], (sudokuSelected[1] + 8) % 9);
+      } else if (k === 'arrowright') {
+        e.preventDefault();
+        selectSudokuCell(sudokuSelected[0], (sudokuSelected[1] + 1) % 9);
+      }
+    }
+  });
+
+  initMergeGame();
+  initFitGame();
+  loadSudokuPuzzle(0);
+
+  function populateSavedNoteSelects() {
+    const optionsHtml = '<option value="">-- Select a saved note --</option>' +
+      subjectMaterials.map(m => `<option value="${Number(m.id)}">${escapeHtml(m.title)}</option>`).join('');
+    document.getElementById('quizSavedNote').innerHTML = optionsHtml;
+    document.getElementById('cardSavedNote').innerHTML = optionsHtml;
+  }
+
+  function applySavedNote(selectId, textareaId) {
+    const sel = document.getElementById(selectId);
+    const mat = subjectMaterials.find(m => String(m.id) === sel.value);
+    if (mat) {
+      document.getElementById(textareaId).value = mat.content;
+    }
+  }
+
+  async function loadMaterials() {
+    if (!activeSubjectId) return;
+    const el = document.getElementById('materialsList');
+    try {
+      subjectMaterials = await apiJson(`/api/materials/${activeSubjectId}`);
+      populateSavedNoteSelects();
+      if (!subjectMaterials.length) {
+        el.innerHTML = '<div class="sub-caption">No saved notes for this subject yet.</div>';
+        return;
+      }
+      el.innerHTML = subjectMaterials.map(m => `
+        <div class="sub-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${escapeHtml(m.title)}</strong>
+            <button class="secondary" onclick="deleteMaterial(${Number(m.id)})">Delete</button>
+          </div>
+          <p style="margin:8px 0 0 0; font-size:0.9rem;">${formatRichText(m.content)}</p>
+        </div>
+      `).join('');
+    } catch (err) {
+      el.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function saveMaterial() {
+    const titleEl = document.getElementById('noteTitle');
+    const contentEl = document.getElementById('noteContent');
+    const statusEl = document.getElementById('notesStatus');
+    const btn = document.getElementById('saveNoteBtn');
+
+    statusEl.innerHTML = '';
+    const title = titleEl.value.trim();
+    const content = contentEl.value.trim();
+    if (!title || !content) {
+      statusEl.innerHTML = renderError('Please enter both a note title and content.');
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      await apiJson('/api/materials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject_id: activeSubjectId, title, content })
+      });
+      titleEl.value = '';
+      contentEl.value = '';
+      await loadMaterials();
+    } catch (err) {
+      statusEl.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function uploadMaterialFile() {
+    const fileInput = document.getElementById('noteFileInput');
+    const titleInput = document.getElementById('noteFileTitle');
+    const statusEl = document.getElementById('uploadStatus');
+    const btn = document.getElementById('uploadNoteBtn');
+
+    statusEl.innerHTML = '';
+    if (!fileInput.files || !fileInput.files.length) {
+      statusEl.innerHTML = renderError('Please choose a PDF or text file first.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('subject_id', String(activeSubjectId));
+    formData.append('title', titleInput.value.trim());
+    formData.append('file', fileInput.files[0]);
+
+    btn.disabled = true;
+    statusEl.innerHTML = '<div class="sub-caption">Extracting text and saving note...</div>';
+    try {
+      const res = await fetch('/api/materials/upload', {
+        method: 'POST',
+        body: formData
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) { data = null; }
+      if (!res.ok) {
+        throw new Error((data && data.detail) || `Upload failed (${res.status}).`);
+      }
+      fileInput.value = '';
+      titleInput.value = '';
+      statusEl.innerHTML = '';
+      await loadMaterials();
+    } catch (err) {
+      statusEl.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deleteMaterial(id) {
+    const statusEl = document.getElementById('notesStatus');
+    try {
+      await apiJson(`/api/materials/${id}`, { method: 'DELETE' });
+      statusEl.innerHTML = '';
+      await loadMaterials();
+    } catch (err) {
+      statusEl.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function deleteMistake(id) {
+    const el = document.getElementById('mistakesHistory');
+    try {
+      await apiJson(`/api/mistakes/${id}`, { method: 'DELETE' });
+      await loadMistakes();
+      renderMasteryTracker();
+    } catch (err) {
+      el.innerHTML = renderError(err.message) + el.innerHTML;
+    }
+  }
+
+  async function loadMistakes() {
+    if (!activeSubjectId) return;
+    const el = document.getElementById('mistakesHistory');
+    try {
+      const logs = await apiJson(`/api/mistakes/${activeSubjectId}`);
+      subjectMistakes = logs;
+      if (!logs.length) {
+        el.innerHTML = '<div class="sub-caption">No past coaching attempts logged for this subject yet.</div>';
+        return;
+      }
+      el.innerHTML = logs.map(item => {
+        let ev = {};
+        try { ev = JSON.parse(item.coaching_feedback); } catch (_) {}
+        return `
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-weight:600;">Prompt: ${formatRichText(item.question)}</div>
+              <button class="secondary" onclick="deleteMistake(${Number(item.id)})">Delete</button>
+            </div>
+            <div class="sub-caption" style="margin:4px 0;">Your answer: ${formatRichText(item.user_answer)}</div>
+            ${ev.score_out_of_10 !== undefined ? `<div style="font-weight:600; margin-top:6px;">Score: ${escapeHtml(ev.score_out_of_10)} / 10</div>` : ''}
+            ${item.missing_concept ? `<div style="color:var(--warn); font-size:0.9rem; margin-top:4px;"><strong>Missed:</strong> ${formatRichText(item.missing_concept)}</div>` : ''}
+            ${ev.follow_up_check ? `<div style="color:var(--accent); font-size:0.9rem; margin-top:4px;"><strong>Follow-up:</strong> ${formatRichText(ev.follow_up_check)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    } catch (err) {
+      el.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function loadSavedQuizzes() {
+    if (!activeSubjectId) return;
+    const sel = document.getElementById('savedQuizSelect');
+    try {
+      savedQuizzes = await apiJson(`/api/quizzes/${activeSubjectId}`);
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- Past quizzes for this subject --</option>' +
+        savedQuizzes.map(q => `<option value="${Number(q.id)}">${escapeHtml(q.topic)} (${(q.questions || []).length} Qs)</option>`).join('');
+    } catch (_) {
+      savedQuizzes = [];
+    }
+  }
+
+  function loadSelectedSavedQuiz() {
+    const sel = document.getElementById('savedQuizSelect');
+    if (!sel || !sel.value) return;
+    const found = savedQuizzes.find(q => String(q.id) === sel.value);
+    if (!found) return;
+    document.getElementById('quizTopic').value = found.topic || '';
+    renderQuizQuestions(Array.isArray(found.questions) ? found.questions : []);
+  }
+
+  async function deleteSelectedSavedQuiz() {
+    const sel = document.getElementById('savedQuizSelect');
+    const out = document.getElementById('quizOutput');
+    if (!sel || !sel.value) return;
+    try {
+      await apiJson(`/api/quizzes/${Number(sel.value)}`, { method: 'DELETE' });
+      sel.value = '';
+      out.innerHTML = '';
+      await loadSavedQuizzes();
+      renderMasteryTracker();
+    } catch (err) {
+      out.innerHTML = renderError(err.message);
+    }
+  }
+
+  function normalizeChoiceLabel(text) {
+    const trimmed = String(text ?? '').trim();
+    const match = trimmed.match(/^([A-Da-d])[\)\.\:\-]\s*(.*)$/);
+    return {
+      raw: trimmed,
+      letter: match ? match[1].toUpperCase() : '',
+      body: (match ? match[2] : trimmed).trim().toLowerCase()
+    };
+  }
+
+  function isOptionCorrect(optionText, correctOptionText) {
+    const opt = normalizeChoiceLabel(optionText);
+    const corr = normalizeChoiceLabel(correctOptionText);
+    if (!opt.raw || !corr.raw) return false;
+    if (opt.raw.toLowerCase() === corr.raw.toLowerCase()) return true;
+    if (opt.letter && corr.letter && opt.letter === corr.letter) return true;
+    if (corr.raw.length <= 2 && opt.letter === corr.raw.toUpperCase()) return true;
+    if (opt.body && corr.body && opt.body === corr.body) return true;
+    return opt.raw.toLowerCase().startsWith(corr.raw.toLowerCase()) ||
+      corr.raw.toLowerCase().startsWith(opt.raw.toLowerCase());
+  }
+
+  function sendQuestionToCoach(idx) {
+    const q = currentQuizQuestions[idx];
+    if (!q) return;
+    document.getElementById('coachQuestion').value = q.question || '';
+    document.getElementById('coachAnswer').value = '';
+    document.getElementById('coachOutput').innerHTML = '';
+    switchTab('coach');
+    document.getElementById('coachAnswer').focus();
+  }
+
+  function renderQuizQuestions(questions) {
+    const out = document.getElementById('quizOutput');
+    currentQuizQuestions = questions;
+
+    out.innerHTML = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button id="gradeQuizBtn" class="primary" onclick="gradeQuiz()">Grade Quiz</button>
+        <button class="secondary" onclick="resetQuizSelections()">Clear Selections</button>
+      </div>
+      <div id="quizScoreBanner"></div>
+      ${questions.map((q, idx) => {
+        const opts = Array.isArray(q.options) ? q.options : [];
+        return `
+          <div id="q-card-${idx}" class="sub-card">
+            <div style="font-weight:700; margin-bottom:10px;">Q${idx + 1}. ${formatRichText(q.question)}</div>
+            <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;">
+              ${opts.map((opt, oIdx) => `
+                <label id="q-${idx}-opt-${oIdx}" class="quiz-opt">
+                  <input type="radio" name="quiz_q_${idx}" value="${oIdx}" style="width:auto; margin:3px 0 0 0;" />
+                  <span>${formatRichText(opt)}</span>
+                </label>
+              `).join('')}
+            </div>
+            <details id="q-details-${idx}">
+              <summary style="cursor:pointer; font-weight:600; color:var(--ok);">Show Answer &amp; Principle</summary>
+              <p style="margin:8px 0 4px;"><strong>Answer:</strong> ${formatRichText(q.correct_option)}</p>
+              <p style="margin:4px 0;"><strong>Core Principle:</strong> ${formatRichText(q.core_principle)}</p>
+              <p style="margin:4px 0; color:var(--muted);"><strong>Why other choices fail:</strong> ${formatRichText(q.why_distractors_fail)}</p>
+            </details>
+            <div style="margin-top:10px;">
+              <button class="secondary" onclick="sendQuestionToCoach(${idx})">Coach Me on This Question</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function resetQuizSelections() {
+    document.getElementById('quizScoreBanner').innerHTML = '';
+    currentQuizQuestions.forEach((q, idx) => {
+      const opts = Array.isArray(q.options) ? q.options : [];
+      opts.forEach((_, oIdx) => {
+        const radio = document.querySelector(`input[name="quiz_q_${idx}"][value="${oIdx}"]`);
+        const lbl = document.getElementById(`q-${idx}-opt-${oIdx}`);
+        if (radio) radio.checked = false;
+        if (lbl) {
+          lbl.style.borderColor = 'var(--border)';
+          lbl.style.background = 'var(--surface)';
+        }
+      });
+      const det = document.getElementById(`q-details-${idx}`);
+      if (det) det.open = false;
+    });
+  }
+
+  function gradeQuiz() {
+    const banner = document.getElementById('quizScoreBanner');
+    if (!currentQuizQuestions.length) return;
+
+    let correctCount = 0;
+    let answeredCount = 0;
+
+    currentQuizQuestions.forEach((q, idx) => {
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const selected = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
+      const selectedIdx = selected ? Number(selected.value) : -1;
+      if (selectedIdx >= 0) answeredCount += 1;
+
+      let questionRight = false;
+      opts.forEach((opt, oIdx) => {
+        const lbl = document.getElementById(`q-${idx}-opt-${oIdx}`);
+        if (!lbl) return;
+        lbl.style.borderColor = 'var(--border)';
+        lbl.style.background = 'var(--surface)';
+
+        const rightChoice = isOptionCorrect(opt, q.correct_option);
+        if (oIdx === selectedIdx) {
+          if (rightChoice) {
+            questionRight = true;
+            lbl.style.borderColor = 'var(--ok)';
+            lbl.style.background = 'var(--ok-bg)';
+          } else {
+            lbl.style.borderColor = 'var(--err-text)';
+            lbl.style.background = 'var(--err-bg)';
+          }
+        } else if (rightChoice && selectedIdx >= 0) {
+          lbl.style.borderColor = 'var(--ok)';
+          lbl.style.background = 'var(--ok-bg)';
+        }
+      });
+
+      if (questionRight) correctCount += 1;
+      const det = document.getElementById(`q-details-${idx}`);
+      if (det && selectedIdx >= 0 && !questionRight) {
+        det.open = true;
+      }
+    });
+
+    const total = currentQuizQuestions.length;
+    const pct = Math.round((correctCount / total) * 100);
+    banner.innerHTML = `
+      <div class="card" style="background: var(--accent-soft); border-color: var(--accent); margin-bottom:14px;">
+        <div style="font-weight:700; font-size:1.05rem;">Score: ${correctCount} / ${total} (${pct}%)</div>
+        <div class="sub-caption">Answered ${answeredCount} of ${total} questions. Missed questions automatically expand their principle breakdown below.</div>
+      </div>
+    `;
+  }
+
+  async function generateQuiz() {
+    const topicEl = document.getElementById('quizTopic');
+    const out = document.getElementById('quizOutput');
+    const btn = document.getElementById('quizBtn');
+    const topic = topicEl.value.trim();
+    if (!topic) {
+      out.innerHTML = renderError('Please enter a topic before generating a quiz.');
+      return;
+    }
+
+    btn.disabled = true;
+    out.innerHTML = '<div class="sub-caption">Generating quiz...</div>';
+    try {
+      const data = await apiJson('/api/quiz/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject_id: activeSubjectId,
+          topic,
+          num_questions: 4,
+          material_context: document.getElementById('quizNotes').value
+        })
+      });
+      const questions = Array.isArray(data.questions) ? data.questions : [];
+      if (!questions.length) {
+        out.innerHTML = renderError('No quiz questions were returned. Try a more specific topic.');
+        return;
+      }
+      renderQuizQuestions(questions);
+      await loadSavedQuizzes();
+      renderMasteryTracker();
+    } catch (err) {
+      out.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function generateFlashcards() {
+    const topicEl = document.getElementById('cardTopic');
+    const statusEl = document.getElementById('flashcardsStatus');
+    const btn = document.getElementById('cardBtn');
+    const topic = topicEl.value.trim();
+    if (!topic) {
+      statusEl.innerHTML = renderError('Please enter a topic before generating flashcards.');
+      return;
+    }
+
+    btn.disabled = true;
+    statusEl.innerHTML = '<div class="sub-caption">Generating flashcards...</div>';
+    try {
+      await apiJson('/api/flashcards/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject_id: activeSubjectId,
+          topic,
+          num_cards: 6,
+          material_context: document.getElementById('cardNotes').value,
+          save_to_deck: true
+        })
+      });
+      statusEl.innerHTML = '';
+      await loadFlashcards();
+      renderMasteryTracker();
+    } catch (err) {
+      statusEl.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function deleteFlashcard(id) {
+    const statusEl = document.getElementById('flashcardsStatus');
+    try {
+      await apiJson(`/api/flashcards/${id}`, { method: 'DELETE' });
+      statusEl.innerHTML = '';
+      await loadFlashcards();
+      renderMasteryTracker();
+    } catch (err) {
+      statusEl.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function loadFlashcards() {
+    if (!activeSubjectId) return;
+    const out = document.getElementById('flashcardsOutput');
+    try {
+      const cards = await apiJson(`/api/flashcards/${activeSubjectId}`);
+      subjectFlashcards = cards;
+      if (!cards.length) {
+        out.innerHTML = '<div class="sub-caption">No flashcards saved for this subject yet.</div>';
+        return;
+      }
+      out.innerHTML = cards.map(c => `
+        <div class="card" style="margin-bottom:0; padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="sub-caption">${escapeHtml(c.topic_tag || 'General')}</span>
+            <span class="type-badge ${c.needs_review ? 'type-management' : 'type-law'}">${c.needs_review ? 'Needs Review' : 'Mastered'}</span>
+          </div>
+          <div class="flash-front">${formatRichText(c.front)}</div>
+          <div class="flash-back">${formatRichText(c.back)}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="secondary" onclick="toggleReview(${Number(c.id)}, ${c.needs_review ? 'false' : 'true'})">
+              Mark ${c.needs_review ? 'Mastered' : 'Needs Review'}
+            </button>
+            <button class="secondary" onclick="deleteFlashcard(${Number(c.id)})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      out.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function toggleReview(id, needsReview) {
+    const statusEl = document.getElementById('flashcardsStatus');
+    try {
+      await apiJson(`/api/flashcards/${id}/review`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ needs_review: needsReview })
+      });
+      statusEl.innerHTML = '';
+      await loadFlashcards();
+      renderMasteryTracker();
+    } catch (err) {
+      statusEl.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function submitCoach() {
+    const qEl = document.getElementById('coachQuestion');
+    const aEl = document.getElementById('coachAnswer');
+    const out = document.getElementById('coachOutput');
+    const btn = document.getElementById('coachBtn');
+
+    const question = qEl.value.trim();
+    const user_answer = aEl.value.trim();
+    if (!question || !user_answer) {
+      out.innerHTML = renderError('Please enter both a question/prompt and your answer.');
+      return;
+    }
+
+    btn.disabled = true;
+    out.innerHTML = '<div class="sub-caption">Reviewing your answer...</div>';
+    try {
+      const data = await apiJson('/api/coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject_id: activeSubjectId, question, user_answer })
+      });
+      const ev = data.evaluation || {};
+      out.innerHTML = `
+        <div class="sub-card">
+          <div style="font-weight:700; font-size:1.05rem;">Score: ${escapeHtml(ev.score_out_of_10)} / 10</div>
+          <p><strong>What you got right:</strong> ${formatRichText(ev.what_she_got_right)}</p>
+          ${ev.missing_or_wrong_element ? `<p style="color:var(--warn);"><strong>What to refine:</strong> ${formatRichText(ev.missing_or_wrong_element)}</p>` : ''}
+          <p><strong>Coaching:</strong> ${formatRichText(ev.coaching_explanation)}</p>
+          <p style="color:var(--accent);"><strong>Follow-up check:</strong> ${formatRichText(ev.follow_up_check)}</p>
+        </div>
+      `;
+      await loadMistakes();
+      renderMasteryTracker();
+    } catch (err) {
+      out.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  loadSubjects();
+</script>
+</body>
+</html>
