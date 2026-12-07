@@ -25,7 +25,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-ALLOWED_ACTIVITY_TYPES = {"reading", "case_digest", "quiz", "paper", "recitation", "other"}
+ALLOWED_ACTIVITY_TYPES = {"reading", "case_digest", "quiz", "paper", "recitation", "reports", "other"}
 
 
 class SubjectCreate(BaseModel):
