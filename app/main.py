@@ -28,28 +28,6 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 ALLOWED_ACTIVITY_TYPES = {"reading", "case_digest", "quiz", "paper", "recitation", "other"}
 
 
-def _ensure_tasks_table() -> None:
-    with get_connection() as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS study_tasks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                subject_id INTEGER NOT NULL,
-                title TEXT NOT NULL,
-                activity_type TEXT NOT NULL DEFAULT 'reading',
-                due_at TEXT NOT NULL,
-                est_minutes INTEGER DEFAULT 30,
-                is_done INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (subject_id) REFERENCES subjects(id)
-            )
-            """
-        )
-
-
-_ensure_tasks_table()
-
-
 class SubjectCreate(BaseModel):
     code: str
     title: str
