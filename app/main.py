@@ -1,5 +1,6 @@
 import io
 import json
+from datetime import datetime
 from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
@@ -24,6 +25,30 @@ STATIC_DIR = Path(__file__).parent / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+ALLOWED_ACTIVITY_TYPES = {"reading", "case_digest", "quiz", "paper", "recitation", "other"}
+
+
+def _ensure_tasks_table() -> None:
+    with get_connection() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS study_tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                activity_type TEXT NOT NULL DEFAULT 'reading',
+                due_at TEXT NOT NULL,
+                est_minutes INTEGER DEFAULT 30,
+                is_done INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (subject_id) REFERENCES subjects(id)
+            )
+            """
+        )
+
+
+_ensure_tasks_table()
+
 
 class SubjectCreate(BaseModel):
     code: str
@@ -45,6 +70,14 @@ class MaterialCreate(BaseModel):
     subject_id: int
     title: str
     content: str
+
+
+class TaskCreate(BaseModel):
+    subject_id: int
+    title: str
+    activity_type: str = "reading"
+    due_at: str
+    est_minutes: int | None = 30
 
 
 class QuizGenerateRequest(BaseModel):
@@ -97,6 +130,17 @@ def _resolve_material_context(subject_id: int, material_context: str, material_i
     if not row:
         return ""
     return f"[{row['title']}]\n{row['content']}"
+
+
+def _normalize_due_at(raw_due: str) -> str:
+    cleaned = raw_due.strip()
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="Due date/time cannot be empty.")
+    try:
+        parsed = datetime.fromisoformat(cleaned)
+        return parsed.isoformat(timespec="minutes")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid due date format.") from exc
 
 
 @app.get("/")
@@ -176,6 +220,65 @@ def toggle_subject_active(subject_id: int) -> dict:
     with get_connection() as conn:
         conn.execute("UPDATE subjects SET is_active = ? WHERE id = ?", (new_val, subject_id))
     return _get_subject(subject_id)
+
+
+@app.get("/api/tasks/{subject_id}")
+def list_tasks(subject_id: int) -> list[dict]:
+    _get_subject(subject_id)
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM study_tasks
+            WHERE subject_id = ?
+            ORDER BY is_done ASC, due_at ASC, id ASC
+            """,
+            (subject_id,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@app.post("/api/tasks")
+def create_task(payload: TaskCreate) -> dict:
+    _get_subject(payload.subject_id)
+    title = payload.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Activity title cannot be empty.")
+    act_type = payload.activity_type if payload.activity_type in ALLOWED_ACTIVITY_TYPES else "reading"
+    due_at = _normalize_due_at(payload.due_at)
+    est = max(5, min(payload.est_minutes or 30, 600))
+
+    with get_connection() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO study_tasks (subject_id, title, activity_type, due_at, est_minutes, is_done)
+            VALUES (?, ?, ?, ?, ?, 0)
+            """,
+            (payload.subject_id, title, act_type, due_at, est),
+        )
+        new_id = cur.lastrowid
+        row = conn.execute("SELECT * FROM study_tasks WHERE id = ?", (new_id,)).fetchone()
+    return dict(row)
+
+
+@app.patch("/api/tasks/{task_id}/toggle")
+def toggle_task_done(task_id: int) -> dict:
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM study_tasks WHERE id = ?", (task_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Activity not found")
+        new_done = 0 if row["is_done"] else 1
+        conn.execute("UPDATE study_tasks SET is_done = ? WHERE id = ?", (new_done, task_id))
+        updated = conn.execute("SELECT * FROM study_tasks WHERE id = ?", (task_id,)).fetchone()
+    return dict(updated)
+
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: int) -> dict:
+    with get_connection() as conn:
+        cur = conn.execute("DELETE FROM study_tasks WHERE id = ?", (task_id,))
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Activity not found")
+    return {"deleted": True, "id": task_id}
 
 
 @app.get("/api/materials/{subject_id}")

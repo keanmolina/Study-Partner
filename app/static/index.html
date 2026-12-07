@@ -371,6 +371,39 @@
     .type-policy { background: var(--badge-policy-bg); color: var(--badge-policy-fg); }
     .type-management { background: var(--badge-mgmt-bg); color: var(--badge-mgmt-fg); }
 
+    .urgency-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .urgency-overdue {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+    }
+    .urgency-today {
+      background: var(--badge-mgmt-bg);
+      color: var(--badge-mgmt-fg);
+    }
+    .urgency-soon {
+      background: var(--badge-law-bg);
+      color: var(--badge-law-fg);
+    }
+    .urgency-upcoming {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .urgency-done {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
     main {
       padding: 28px 30px;
       max-width: 980px;
@@ -447,6 +480,21 @@
       border-radius: 12px;
       padding: 15px;
       margin-bottom: 10px;
+    }
+    .do-first-card {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .task-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr 0.7fr;
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .task-grid { grid-template-columns: 1fr; }
     }
 
     .progress-track {
@@ -847,7 +895,13 @@
     <div id="masteryBar" class="card" style="padding:14px 18px; margin-top:14px; margin-bottom:0; background:var(--surface-alt);"></div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="quiz" onclick="switchTab('quiz')">
+      <button class="tab-btn active" data-tab="tasks" onclick="switchTab('tasks')">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>
+        </svg>
+        Due Tracker
+      </button>
+      <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
         <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
         </svg>
@@ -879,7 +933,47 @@
       </button>
     </div>
 
-    <section id="tab-quiz" class="card">
+    <section id="tab-tasks" class="card">
+      <div id="doFirstBanner"></div>
+
+      <div class="sub-card" style="margin-bottom:16px;">
+        <div style="font-weight:600; font-size:0.92rem; margin-bottom:10px;">+ Add Activity with Due Date</div>
+        <div class="task-grid">
+          <div>
+            <label>Activity / Reading</label>
+            <input id="taskTitle" placeholder="e.g. Case Digest: Republic v. Manalo" />
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="taskType">
+              <option value="reading">Reading</option>
+              <option value="case_digest">Case Digest</option>
+              <option value="quiz">Quiz / Exam Prep</option>
+              <option value="paper">Paper / Essay</option>
+              <option value="recitation">Recitation</option>
+            </select>
+          </div>
+          <div>
+            <label>Due Date &amp; Time</label>
+            <input id="taskDueAt" type="datetime-local" />
+          </div>
+          <div>
+            <label>Est. Mins</label>
+            <input id="taskEstMins" type="number" min="5" max="600" value="30" />
+          </div>
+        </div>
+        <button id="addTaskBtn" class="primary" onclick="addTask()">Add to Priority Queue</button>
+        <div id="taskError"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <h3 style="margin:0; font-size:1rem;">Priority Queue (Sorted by Earliest Deadline)</h3>
+        <span id="tasksCountLabel" class="sub-caption"></span>
+      </div>
+      <div id="tasksList"></div>
+    </section>
+
+    <section id="tab-quiz" class="card" style="display:none;">
       <label>Topic to Quiz</label>
       <input id="quizTopic" placeholder="e.g. Essential requisites of contracts, WTO principles, SWOT analysis" />
       <label>Use Saved Note (optional)</label>
@@ -1177,12 +1271,13 @@
   let subjects = [];
   let activeSubjectId = null;
   let editingSubjectId = null;
+  let subjectTasks = [];
   let subjectMaterials = [];
   let currentQuizQuestions = [];
   let savedQuizzes = [];
   let subjectFlashcards = [];
   let subjectMistakes = [];
-  let activeTabName = 'quiz';
+  let activeTabName = 'tasks';
   let activeBreakMode = 'merge';
 
   function escapeHtml(value) {
@@ -1223,12 +1318,220 @@
     return data;
   }
 
+  function setDefaultTaskDueInput() {
+    const input = document.getElementById('taskDueAt');
+    if (!input || input.value) return;
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    tomorrow.setHours(17, 0, 0, 0);
+    const pad = (n) => String(n).padStart(2, '0');
+    input.value = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T${pad(tomorrow.getHours())}:${pad(tomorrow.getMinutes())}`;
+  }
+
+  function describeDueUrgency(dueIso, isDone) {
+    if (isDone) {
+      return { label: 'Completed', cls: 'urgency-done' };
+    }
+    const dueMs = Date.parse(dueIso);
+    if (Number.isNaN(dueMs)) {
+      return { label: 'Scheduled', cls: 'urgency-upcoming' };
+    }
+    const diffHours = (dueMs - Date.now()) / (1000 * 60 * 60);
+    if (diffHours < 0) {
+      const lateHrs = Math.abs(Math.round(diffHours));
+      return {
+        label: lateHrs < 24 ? `Overdue (${lateHrs}h)` : `Overdue (${Math.ceil(lateHrs / 24)}d)`,
+        cls: 'urgency-overdue'
+      };
+    }
+    if (diffHours <= 24) {
+      const hrs = Math.max(1, Math.round(diffHours));
+      return { label: `Due in ${hrs}h`, cls: 'urgency-today' };
+    }
+    if (diffHours <= 72) {
+      return { label: `Due in ${Math.ceil(diffHours / 24)}d`, cls: 'urgency-soon' };
+    }
+    return { label: `Due in ${Math.ceil(diffHours / 24)}d`, cls: 'urgency-upcoming' };
+  }
+
+  function formatReadableDue(dueIso) {
+    const dt = new Date(dueIso);
+    if (Number.isNaN(dt.getTime())) return escapeHtml(dueIso);
+    return dt.toLocaleString([], {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
+    });
+  }
+
+  function formatActivityTypeLabel(t) {
+    const map = {
+      reading: 'Reading',
+      case_digest: 'Case Digest',
+      quiz: 'Quiz / Exam Prep',
+      paper: 'Paper / Essay',
+      recitation: 'Recitation',
+      other: 'Activity'
+    };
+    return map[t] || 'Activity';
+  }
+
+  function jumpToActivityStudyTool(taskId) {
+    const task = subjectTasks.find(t => Number(t.id) === Number(taskId));
+    if (!task) return;
+    if (task.activity_type === 'quiz' || task.activity_type === 'recitation') {
+      document.getElementById('quizTopic').value = task.title;
+      switchTab('quiz');
+    } else {
+      document.getElementById('noteTitle').value = task.title;
+      switchTab('notes');
+    }
+  }
+
+  async function loadTasks() {
+    if (!activeSubjectId) return;
+    const bannerEl = document.getElementById('doFirstBanner');
+    const listEl = document.getElementById('tasksList');
+    const countEl = document.getElementById('tasksCountLabel');
+
+    try {
+      subjectTasks = await apiJson(`/api/tasks/${activeSubjectId}`);
+      const pending = subjectTasks.filter(t => !t.is_done);
+      const completed = subjectTasks.filter(t => t.is_done);
+
+      if (countEl) {
+        countEl.textContent = `${pending.length} pending · ${completed.length} done`;
+      }
+
+      if (!pending.length) {
+        bannerEl.innerHTML = `
+          <div class="sub-card" style="margin-bottom:16px;">
+            <strong>All caught up!</strong> No pending deadlines for this subject right now — add an upcoming reading, case digest, or quiz above.
+          </div>
+        `;
+      } else {
+        const top = pending[0];
+        const urg = describeDueUrgency(top.due_at, false);
+        bannerEl.innerHTML = `
+          <div class="do-first-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.76rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent);">Do First · Next Priority</span>
+              <span class="urgency-pill ${urg.cls}">${escapeHtml(urg.label)}</span>
+            </div>
+            <div style="font-size:1.12rem; font-weight:700; margin-bottom:4px;">${escapeHtml(top.title)}</div>
+            <div class="sub-caption" style="margin-bottom:12px;">
+              ${escapeHtml(formatActivityTypeLabel(top.activity_type))} · Due ${escapeHtml(formatReadableDue(top.due_at))} · ~${Number(top.est_minutes || 30)} mins
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="primary" onclick="jumpToActivityStudyTool(${Number(top.id)})">Start Studying This</button>
+              <button class="secondary" onclick="toggleTaskDone(${Number(top.id)})">Mark Done ✓</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (!subjectTasks.length) {
+        listEl.innerHTML = '<div class="sub-caption">No activities scheduled for this subject yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = subjectTasks.map((t, index) => {
+        const isDone = Boolean(t.is_done);
+        const urg = describeDueUrgency(t.due_at, isDone);
+        const rankLabel = !isDone ? `#${index + 1}` : 'Done';
+        return `
+          <div class="sub-card" style="${isDone ? 'opacity:0.65;' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                  <span class="subj-code">${rankLabel}</span>
+                  <span class="urgency-pill ${urg.cls}">${escapeHtml(urg.label)}</span>
+                  <span class="type-badge type-law">${escapeHtml(formatActivityTypeLabel(t.activity_type))}</span>
+                </div>
+                <div style="font-weight:600; ${isDone ? 'text-decoration:line-through;' : ''}">${escapeHtml(t.title)}</div>
+                <div class="sub-caption" style="margin-top:2px;">
+                  Due ${escapeHtml(formatReadableDue(t.due_at))} · ~${Number(t.est_minutes || 30)} mins
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="secondary" onclick="toggleTaskDone(${Number(t.id)})">${isDone ? 'Reopen' : 'Done ✓'}</button>
+                <button class="secondary" onclick="deleteTask(${Number(t.id)})">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (err) {
+      listEl.innerHTML = renderError(err.message);
+    }
+  }
+
+  async function addTask() {
+    const titleEl = document.getElementById('taskTitle');
+    const typeEl = document.getElementById('taskType');
+    const dueEl = document.getElementById('taskDueAt');
+    const minsEl = document.getElementById('taskEstMins');
+    const errEl = document.getElementById('taskError');
+    const btn = document.getElementById('addTaskBtn');
+
+    errEl.innerHTML = '';
+    const title = titleEl.value.trim();
+    const due_at = dueEl.value.trim();
+    if (!title || !due_at) {
+      errEl.innerHTML = renderError('Please enter both an activity title and a due date/time.');
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      await apiJson('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject_id: activeSubjectId,
+          title,
+          activity_type: typeEl.value,
+          due_at,
+          est_minutes: Number(minsEl.value) || 30
+        })
+      });
+      titleEl.value = '';
+      await loadTasks();
+      renderMasteryTracker();
+    } catch (err) {
+      errEl.innerHTML = renderError(err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function toggleTaskDone(taskId) {
+    try {
+      await apiJson(`/api/tasks/${taskId}/toggle`, { method: 'PATCH' });
+      await loadTasks();
+      renderMasteryTracker();
+    } catch (err) {
+      document.getElementById('taskError').innerHTML = renderError(err.message);
+    }
+  }
+
+  async function deleteTask(taskId) {
+    try {
+      await apiJson(`/api/tasks/${taskId}`, { method: 'DELETE' });
+      await loadTasks();
+      renderMasteryTracker();
+    } catch (err) {
+      document.getElementById('taskError').innerHTML = renderError(err.message);
+    }
+  }
+
   async function loadSubjects() {
     try {
       subjects = await apiJson('/api/subjects');
       if (subjects.length && !activeSubjectId) {
         activeSubjectId = subjects[0].id;
       }
+      setDefaultTaskDueInput();
       renderSubjects();
       renderActiveSubject();
       await refreshSubjectViews();
@@ -1239,7 +1542,7 @@
   }
 
   async function refreshSubjectViews() {
-    await Promise.all([loadFlashcards(), loadMaterials(), loadMistakes(), loadSavedQuizzes()]);
+    await Promise.all([loadTasks(), loadFlashcards(), loadMaterials(), loadMistakes(), loadSavedQuizzes()]);
     renderMasteryTracker();
   }
 
@@ -1251,6 +1554,9 @@
     const masteredCards = subjectFlashcards.filter(c => !c.needs_review).length;
     const pct = totalCards ? Math.round((masteredCards / totalCards) * 100) : 0;
 
+    const pendingTasks = subjectTasks.filter(t => !t.is_done);
+    const nextTask = pendingTasks[0];
+
     const missedTopics = subjectMistakes
       .map(m => (m.missing_concept || '').trim())
       .filter(Boolean)
@@ -1260,6 +1566,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
         <strong style="font-size:0.9rem;">Subject Mastery · ${pct}%</strong>
         <div class="stat-pills">
+          <span class="stat-pill">${pendingTasks.length} due task(s)</span>
           <span class="stat-pill">${masteredCards} / ${totalCards} cards mastered</span>
           <span class="stat-pill">${subjectMistakes.length} coaching log(s)</span>
           <span class="stat-pill">${savedQuizzes.length} saved quiz(zes)</span>
@@ -1269,7 +1576,9 @@
         <div class="progress-fill" style="width:${pct}%;"></div>
       </div>
       <div class="sub-caption">
-        ${missedTopics.length ? `Recent focus areas: ${escapeHtml(missedTopics.join(' • '))}` : 'No recurring gaps logged yet — keep going!'}
+        ${nextTask
+          ? `Up next: <strong>${escapeHtml(nextTask.title)}</strong> (${escapeHtml(formatReadableDue(nextTask.due_at))})`
+          : (missedTopics.length ? `Recent focus areas: ${escapeHtml(missedTopics.join(' • '))}` : 'No pending deadlines — keep going!')}
       </div>
     `;
   }
@@ -1430,7 +1739,7 @@
   function switchTab(tab) {
     activeTabName = tab;
     document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    ['quiz', 'flashcards', 'coach', 'notes', 'break'].forEach(t => {
+    ['tasks', 'quiz', 'flashcards', 'coach', 'notes', 'break'].forEach(t => {
       document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
     });
     syncFitGravityLoop();
